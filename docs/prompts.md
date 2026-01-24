@@ -1,5 +1,7 @@
 # APP FACTORY: Build Orchestration Prompt Package
+
 ## AI Coding Agent Execution Playbook
+
 ### Version 1.0 | Sequential Build Instructions
 
 ---
@@ -8,27 +10,32 @@
 
 This document contains **copy-paste-ready prompts** for building the App Factory platform using AI coding assistants (Cursor, Windsurf, Claude Code, GitHub Copilot).
 
-**Estimated Total Build Time:** 40-60 hours  
-**Total Prompts:** 47  
-**Phases:** 6
+**Estimated Total Build Time:** 46-68 hours  
+**Total Prompts:** 55  
+**Phases:** 7
 
 **Prerequisites:**
+
 - Node.js 18+ installed
 - Supabase account created
 - Anthropic API key obtained
 - Vercel account (for deployment)
 - Git initialized
+- Expo account with EAS access (for Phase 4.5)
 
 ---
 
 # PHASE 1: FOUNDATION & SCAFFOLD
+
 ## Goal: Initialize project, set up Supabase with complete schema, implement auth, establish layout structure
 
 **Estimated Time:** 6-8 hours  
 **Prompts in Phase:** 9
 
 ### Validation Step
+
 Before proceeding to Phase 2, verify:
+
 - [ ] `npm run dev` starts without errors on `localhost:3000`
 - [ ] Supabase dashboard shows all 12 tables created with correct columns
 - [ ] Magic link authentication works (signup → email → redirect → session)
@@ -39,7 +46,7 @@ Before proceeding to Phase 2, verify:
 
 ### [Agent Prompt 1.1 - Project Initialization]
 
-```
+```text
 Create a new Next.js 14 project for "App Factory" - an AI-native rapid application development platform.
 
 PROJECT SETUP:
@@ -110,7 +117,7 @@ Create these files:
 - Export a function that creates the client with proper typing
 
 2. `/src/lib/supabase/server.ts` - Server client for server components and route handlers
-- Use createServerClient from @supabase/ssr  
+- Use createServerClient from @supabase/ssr
 - Handle cookies properly for Next.js App Router
 - Export functions for: createClient (server components), createRouteHandlerClient (API routes)
 
@@ -324,7 +331,7 @@ Create extended types for common use cases:
 
 3. Create `/src/types/api.ts` for API request/response types:
 - CreateProjectRequest, CreateProjectResponse
-- SubmitIntakeRequest, SubmitIntakeResponse  
+- SubmitIntakeRequest, SubmitIntakeResponse
 - ApproveSpecRequest, ApproveSpecResponse
 - CompleteStepRequest, CompleteStepResponse
 - SubmitFeedbackRequest, SubmitFeedbackResponse
@@ -469,7 +476,7 @@ Establish the design system and theme constants for App Factory.
      - Primary: Indigo (brand color)
      - Secondary: Slate (neutral)
      - Success: Emerald
-     - Warning: Amber  
+     - Warning: Amber
      - Error: Rose
      - Surface colors for cards and backgrounds
    - Spacing scale
@@ -517,13 +524,16 @@ Create a consistent visual language:
 ---
 
 # PHASE 2: THE INTAKE ENGINE
+
 ## Goal: Build the AI-powered interview system that transforms client ideas into structured requirements
 
 **Estimated Time:** 10-12 hours  
 **Prompts in Phase:** 10
 
 ### Validation Step
+
 Before proceeding to Phase 3, verify:
+
 - [ ] New project creation works and stores initial idea
 - [ ] Chat interface sends messages and receives AI responses
 - [ ] AI responses stream in real-time (not waiting for complete response)
@@ -643,18 +653,18 @@ Handle these edge cases:
 Implement streaming response handling for the Intake Engine.
 
 1. `/src/lib/ai/streaming.ts` - Streaming utilities
-   
+
    Create a ReadableStream wrapper that:
    - Connects to Claude's streaming API
    - Parses Server-Sent Events (SSE)
    - Yields text chunks as they arrive
    - Handles different event types (content_block_delta, message_stop, etc.)
    - Emits completion event with full response
-   
+
    Export:
    - createStreamingResponse(claudeStream): ReadableStream
    - parseSSEChunk(chunk: string): ParsedChunk
-   
+
 2. Update `/src/app/api/chat/intake/route.ts`:
    - Return streaming Response with proper headers
    - Content-Type: text/event-stream
@@ -663,7 +673,7 @@ Implement streaming response handling for the Intake Engine.
    - Use TransformStream to process Claude output
 
 3. `/src/hooks/useStreamingChat.ts` - Client-side streaming hook
-   
+
    Custom hook that:
    - Accepts API endpoint and options
    - Manages fetch with AbortController for cancellation
@@ -671,7 +681,7 @@ Implement streaming response handling for the Intake Engine.
    - Updates Zustand store with each chunk
    - Handles connection errors and retries
    - Returns: { sendMessage, cancelStream, isStreaming }
-   
+
    Implementation details:
    - Use fetch with streaming body reader
    - TextDecoder for chunk processing
@@ -753,20 +763,20 @@ Use:
 Create the main Intake page and manage the interview flow.
 
 1. `/src/app/(dashboard)/client/projects/new/page.tsx` - New Project page
-   
+
    Server component that:
    - Checks user is authenticated and is a client
    - Renders IntakeContainer client component
-   
+
 2. `/src/components/features/intake/IntakeContainer.tsx` - Main container
-   
+
    Client component that:
    - Manages the intake flow state
    - Shows initial idea capture form if no project
    - Shows chat interface once project created
    - Handles stage transitions
    - Shows spec review modal at end
-   
+
    Flow:
    1. IdeaCapture → User enters initial idea + title
    2. Create project via API
@@ -795,7 +805,7 @@ Create the main Intake page and manage the interview flow.
    - Validate client user
    - Call create_project_with_intake function
    - Return new project ID
-   
+
    GET: List user's projects
    - Filter by client_id = current user
    - Include basic spec info
@@ -823,7 +833,7 @@ Implement message persistence for the Intake Engine.
    - Save message to messages table
    - Include phase and metadata
    - Return saved message with ID
-   
+
    GET: Load conversation history
    - Filter by project_id
    - Optional: filter by phase
@@ -831,15 +841,15 @@ Implement message persistence for the Intake Engine.
    - Paginate with cursor for long conversations
 
 2. Update `/src/store/intakeStore.ts`:
-   
+
    Add persistence layer:
    - loadMessages(projectId) - Fetch from API on init
    - persistMessage(message) - Save after each exchange
    - Use optimistic updates: Add to state immediately, save in background
    - Handle save failures: Mark message as "failed", allow retry
-   
+
 3. `/src/hooks/useMessages.ts` - Messages data fetching hook
-   
+
    Using React Query:
    - useMessages(projectId) - Fetch and cache messages
    - useSendMessage() - Mutation for sending messages
@@ -848,12 +858,12 @@ Implement message persistence for the Intake Engine.
    - Error handling with rollback
 
 4. `/src/lib/supabase/messages.ts` - Message data layer
-   
+
    Functions:
    - getProjectMessages(projectId, options)
    - createMessage(message)
    - getMessageCount(projectId)
-   
+
    Ensure:
    - RLS policies enforced
    - Proper typing with database types
@@ -907,12 +917,12 @@ Build the context injection system that enriches AI prompts with project data.
    - What data was extracted (features, screens, etc.)
    - Whether stage is complete
    - What the next action should be
-   
+
    Use patterns:
    - "here's the feature breakdown" → features stage
-   - "here's every screen" → screens stage  
+   - "here's every screen" → screens stage
    - "READY FOR APPROVAL" → review stage
-   
+
    Return: { detectedStage, extractedItems, isStageComplete, nextAction }
 ```
 
@@ -962,7 +972,7 @@ Create components to display and edit extracted data during intake.
    - Detect when AI presents structured content
    - Inject interactive components inline:
      - Feature list → ExtractedFeatures
-     - Screen map → ExtractedScreens  
+     - Screen map → ExtractedScreens
      - Design options → DesignPicker
    - User interactions update store and inform next AI message
 
@@ -1011,7 +1021,7 @@ Implement the specification generation logic that transforms intake data into st
    - Screens have valid navigation references
    - Colors are valid hex codes
    - Data models have required 'id' field
-   
+
    Return: { valid: boolean, errors: ValidationError[] }
 
 4. `/src/lib/specs/defaults.ts` - Default spec values
@@ -1046,7 +1056,7 @@ Implement comprehensive error handling for the Intake Engine.
    - ExtractionError - Failed to parse AI response
    - ValidationError - Invalid user input
    - PersistenceError - Database save failed
-   
+
    Each error has:
    - code (string identifier)
    - message (user-friendly)
@@ -1095,13 +1105,16 @@ Implement comprehensive error handling for the Intake Engine.
 ---
 
 # PHASE 3: SPEC GENERATION & DATA MODELING
+
 ## Goal: Convert chat data into structured JSON specs, store properly, implement approval flow
 
 **Estimated Time:** 6-8 hours  
 **Prompts in Phase:** 7
 
 ### Validation Step
+
 Before proceeding to Phase 4, verify:
+
 - [ ] Generated specs contain all required JSON fields
 - [ ] Spec versions are properly tracked (v1, v2, etc.)
 - [ ] Client can view formatted spec document
@@ -1121,19 +1134,19 @@ Create the data layer for specification management.
    Functions:
    - getProjectSpec(projectId: string, version?: number)
      Returns latest approved spec, or specific version
-   
+
    - getSpecVersions(projectId: string)
      Returns all spec versions with metadata
-   
+
    - createSpec(projectId: string, specData: SpecInput)
      Creates new spec version, returns created record
-   
+
    - updateSpecStatus(specId: string, status: SpecStatus, userId: string, reason?: string)
      Updates status, tracks who/when/why
-   
+
    - getSpecForApproval(specId: string)
      Returns spec with related project data for review
-   
+
    All functions:
    - Use proper TypeScript types from database.types.ts
    - Handle errors and return typed results
@@ -1142,7 +1155,7 @@ Create the data layer for specification management.
 2. `/src/types/spec.ts` - Spec-specific types
 
    Detailed types for JSON fields:
-   
+
    interface SpecPRD {
      summary: string
      problem_statement: string
@@ -1151,7 +1164,7 @@ Create the data layer for specification management.
      out_of_scope: string[]
      success_metrics: SuccessMetric[]
    }
-   
+
    interface SpecFeature {
      id: string
      name: string
@@ -1160,7 +1173,7 @@ Create the data layer for specification management.
      acceptance_criteria: string[]
      screens: string[]
    }
-   
+
    interface SpecTechSpec {
      platform: 'ios' | 'android' | 'both' | 'web'
      framework: 'expo' | 'react_native' | 'nextjs' | 'flutter'
@@ -1170,12 +1183,12 @@ Create the data layer for specification management.
      data_models: DataModel[]
      architecture_notes: string
    }
-   
+
    interface SpecWireframes {
      screens: SpecScreen[]
      user_flows: UserFlow[]
    }
-   
+
    interface SpecAssets {
      colors: ColorPalette
      fonts: FontConfig
@@ -1183,7 +1196,7 @@ Create the data layer for specification management.
      logo_url?: string
      brand_guidelines?: string
    }
-   
+
    Export Zod schemas matching each interface for validation.
 
 3. `/src/hooks/useSpec.ts` - Spec data hooks
@@ -1280,7 +1293,7 @@ Implement the specification approval flow with quality gate integration.
    - Approval confirmation dialog
    - Change request form
    - Version history sidebar
-   
+
    States:
    - viewing: Just viewing spec
    - approving: Confirmation dialog open
@@ -1303,7 +1316,7 @@ Implement the specification approval flow with quality gate integration.
    - Submit creates revision request
 
 5. `/src/app/api/projects/[id]/spec/approve/route.ts`
-   
+
    POST handler:
    - Validate user is project client
    - Validate project in 'spec_review' status
@@ -1315,7 +1328,7 @@ Implement the specification approval flow with quality gate integration.
    - Return updated project/spec
 
 6. `/src/app/api/projects/[id]/spec/revise/route.ts`
-   
+
    POST handler:
    - Validate user is project client
    - Record revision request with feedback
@@ -1339,13 +1352,13 @@ Implement the G2 Quality Gate for spec approval.
    - getProjectGates(projectId)
    - getPendingGate(projectId)
    - resolveGate(gateId, passed, notes, userId, responses)
-   
+
 2. `/src/components/features/gates/QualityGate.tsx` - Gate UI component
 
    Props:
    - gate: QualityGate record
    - onResolve: (passed: boolean, notes: string, responses: ChecklistResponse[]) => void
-   
+
    Renders:
    - Gate name and type badge
    - Phase indicator
@@ -1363,11 +1376,11 @@ Implement the G2 Quality Gate for spec approval.
      - [ ] Technical approach acceptable
      - [ ] Out of scope items acknowledged
      - [ ] Timeline estimate accepted
-   
+
    When client approves:
    - Resolve G2 gate as passed
    - Record checklist responses
-   
+
    When client requests changes:
    - Resolve G2 gate as failed
    - Record revision feedback
@@ -1392,10 +1405,10 @@ Implement specification versioning for revision tracking.
      Creates new version, copies data from base, applies changes
      Marks previous version as 'superseded'
      Returns new spec with incremented version number
-   
+
    - compareSpecVersions(specId1: string, specId2: string)
      Returns diff object showing what changed between versions
-   
+
    - revertToVersion(projectId: string, version: number)
      Creates new version copying from specified version
 
@@ -1437,7 +1450,7 @@ Build the project context aggregation system for developer handoff.
 1. `/src/lib/project-context.ts` - Context aggregator
 
    async function getFullProjectContext(projectId: string): ProjectContext
-   
+
    Aggregates:
    - Project record with all timestamps
    - Approved spec (latest)
@@ -1447,7 +1460,7 @@ Build the project context aggregation system for developer handoff.
    - Current phase and status
    - Quality gates and their status
    - Any pending feedback
-   
+
    Returns typed ProjectContext object
 
 2. `/src/lib/project-context-formatter.ts` - Format for different consumers
@@ -1456,19 +1469,19 @@ Build the project context aggregation system for developer handoff.
    - Focus on spec, requirements, technical details
    - Hide client personal info beyond name
    - Include acceptance criteria prominently
-   
+
    formatForAIContext(context: ProjectContext): string
    - XML-formatted for Claude consumption
    - Summarize long conversations
    - Include all technical decisions
-   
+
    formatForClientView(context: ProjectContext): ClientContext
    - Focus on progress, status, next actions
    - Hide developer implementation details
    - Include timeline and estimates
 
 3. `/src/app/api/projects/[id]/context/route.ts`
-   
+
    GET handler:
    - Authenticate user
    - Determine user role (client or developer)
@@ -1496,12 +1509,12 @@ Implement spec export and sharing functionality.
    - All sections with proper headers
    - Tables for features and screens
    - Code blocks for technical details
-   
+
    exportToJSON(spec: Spec): string
    - Pretty-printed JSON
    - Full spec data structure
    - Ready for programmatic use
-   
+
    exportToPDF(spec: Spec): Promise<Blob>
    - Use @react-pdf/renderer or similar
    - Professional document styling
@@ -1516,12 +1529,12 @@ Implement spec export and sharing functionality.
    - Copy link (shareable view)
 
 3. `/src/app/api/specs/[id]/export/route.ts`
-   
+
    GET handler with query param for format:
    - ?format=markdown → Returns .md file
    - ?format=json → Returns .json file
    - ?format=pdf → Returns .pdf file
-   
+
    Set appropriate Content-Type and Content-Disposition headers
 
 4. `/src/app/(public)/specs/[shareId]/page.tsx` - Shareable spec view
@@ -1532,12 +1545,12 @@ Implement spec export and sharing functionality.
    - Share links expire after 30 days
 
 5. `/src/app/api/specs/[id]/share/route.ts`
-   
+
    POST: Generate share link
    - Create share token with expiry
    - Store in database
    - Return shareable URL
-   
+
    DELETE: Revoke share link
    - Invalidate token
 ```
@@ -1545,13 +1558,16 @@ Implement spec export and sharing functionality.
 ---
 
 # PHASE 4: DEVELOPER WORKSPACE
+
 ## Goal: Build the developer-side interface for viewing projects and executing build prompts
 
 **Estimated Time:** 10-12 hours  
 **Prompts in Phase:** 11
 
 ### Validation Step
+
 Before proceeding to Phase 5, verify:
+
 - [ ] Developer dashboard shows available and assigned projects
 - [ ] Project detail view shows complete spec and context
 - [ ] Prompt sequence viewer displays all steps with status
@@ -1613,7 +1629,7 @@ Build the developer dashboard home page.
 
    Server component:
    - Fetch assigned projects count
-   - Fetch available projects count  
+   - Fetch available projects count
    - Fetch recent activity
    - Render DeveloperDashboard client component
 
@@ -1623,12 +1639,12 @@ Build the developer dashboard home page.
    - Welcome section with name
    - Quick stats row: Active Builds, Steps Today, Completed This Week
    - Two-column layout on desktop
-   
+
    Left column:
    - "Continue Working" card (current project if any)
    - Progress bar and next step preview
    - "Resume" button
-   
+
    Right column:
    - "Available Projects" mini-list (3 items)
    - "View All" link
@@ -1727,7 +1743,7 @@ Implement the prompt sequence generator that creates build steps from specs.
 
    Main function:
    generatePromptSequence(spec: Spec, templateId?: string): PromptStep[]
-   
+
    Logic:
    - Select template based on spec.tech_spec (platform, framework)
    - Load template from prompt_templates table
@@ -1754,7 +1770,7 @@ Implement the prompt sequence generator that creates build steps from specs.
      spec: Spec,
      completedSteps: PromptStep[]
    ): Record<string, any>
-   
+
    Resolves context like:
    - spec.tech_spec.framework → "expo"
    - step.3.output.file_structure → actual output from step 3
@@ -1792,20 +1808,20 @@ Create the main build workspace where developers execute prompts.
 2. `/src/components/features/developer/BuildWorkspace.tsx`
 
    Three-column layout:
-   
+
    LEFT SIDEBAR (collapsible):
    - Project info card
    - Phase progress indicator
    - Step list (scrollable)
    - Client contact (name only)
-   
+
    CENTER (main area):
    - Current step content
    - Step prompt (formatted markdown)
    - Output editor
    - Validation status
    - Action buttons
-   
+
    RIGHT SIDEBAR (collapsible):
    - Spec quick reference
    - Context variables for this step
@@ -1898,13 +1914,13 @@ Implement the step validation system that checks developer output.
      output: string,
      files: FileOutput[]
    ): ValidationResult
-   
+
    Checks:
    - Required files exist in output/files
    - Required patterns found in output
    - Forbidden patterns not present
    - File count matches expectations
-   
+
    Returns:
    {
      passed: boolean,
@@ -1969,7 +1985,7 @@ Add AI-assisted validation for more nuanced output checking.
      step: PromptStep,
      output: string
    ): Promise<AIAssessment>
-   
+
    AIAssessment: {
      overallPass: boolean,
      confidence: number (0-1),
@@ -2150,14 +2166,2553 @@ Implement time tracking for developer productivity insights.
 
 ---
 
-# PHASE 5: THE "GLUE" & QUALITY GATES
+# APP FACTORY: Expo EAS Integration Package
+
+## Build Management & Preview System
+
+### Version 1.0 | Critical Path Addition
+
+---
+
+# OVERVIEW
+
+App Factory is a multi-tenant SaaS platform that orchestrates AI-assisted app development through structured workflows. The system transforms client requirements into complete applications via:
+
+- **AI-Powered Intake**: Claude-driven interviews that generate structured specs
+- **Spec Approval Flow**: Versioned specifications with client approval gates
+- **Developer Workspace**: Guided build execution with prompt sequences
+- **Quality Gates**: Automated validation and approval checkpoints
+
+### Core Data Flow
+
+```
+Client Intake → AI Spec Generation → Client Approval → Developer Build → Quality Gates → Deployment
+```
+
+### Key Technologies
+
+- **Frontend**: Next.js 16 + React 19 + TypeScript
+- **UI**: shadcn/ui (Radix primitives) + Tailwind CSS v4 + next-themes
+- **Backend**: Supabase (PostgreSQL + Auth + RLS + Storage)
+- **State**: Zustand stores + TanStack Query for server state
+- **AI**: Anthropic Claude API for spec generation and build assistance
+- **Validation**: Zod schemas for type-safe data handling
+
+## Project Structure
+
+```
+src/
+├── app/                    # Next.js app router
+│   ├── (auth)/            # Route groups for auth pages
+│   ├── (dashboard)/       # Protected dashboard routes
+│   ├── api/               # API routes (Supabase edge functions)
+│   ├── globals.css        # Global styles + Tailwind
+│   ├── layout.tsx         # Root layout with theme provider
+│   └── page.tsx           # Landing/home page
+├── components/
+│   ├── features/          # Feature-specific components
+│   ├── forms/             # Reusable form components
+│   ├── layout/            # Layout components (nav, sidebar)
+│   └── ui/                # shadcn/ui components
+├── constants/             # App constants and config
+├── hooks/                 # Custom React hooks
+├── lib/
+│   ├── ai/                # AI integration (Claude API)
+│   ├── supabase/          # Database client and utilities
+│   └── utils/             # Utility functions
+├── store/                 # Zustand state stores
+└── types/                 # TypeScript type definitions
+```
+
+## Critical Patterns & Conventions
+
+### Authentication & Authorization
+
+- Use Supabase Auth with RLS policies for data access
+- Route protection via middleware checking `auth.users` session
+- User roles: `client`, `developer`, `admin` stored in `users` table
+- Organizations for multi-tenancy with foreign key relationships
+
+### Data Fetching
+
+- TanStack Query for server state management
+- Custom hooks in `/hooks` for data operations
+- Supabase client initialized in `/lib/supabase/client.ts`
+- RLS policies ensure users only access their organization's data
+
+### State Management
+
+- Zustand stores in `/store` for client-side state
+- Separate stores for auth, projects, specs, etc.
+- Actions follow `{entity}Store` naming (e.g., `useProjectStore`)
+
+### Component Organization
+
+- Feature components in `/components/features/{feature}/`
+- Shared UI components in `/components/ui/` (shadcn)
+- Form components in `/components/forms/` with Zod validation
+- Layout components handle responsive design and navigation
+
+### API Integration
+
+- Supabase client for database operations
+- Claude API calls via `/lib/ai/` utilities
+- Environment variables prefixed with `NEXT_PUBLIC_` for client access
+- Server-side operations in API routes under `/app/api/`
+
+### Validation & Types
+
+- Zod schemas in `/types/` for runtime validation
+- TypeScript interfaces match database schema
+- Validate all user inputs and API responses
+
+## Developer Workflows
+
+### Local Development
+
+```bash
+npm run dev          # Start dev server with hot reload
+npm run build        # Production build
+npm run lint         # ESLint checking
+```
+
+### Database Setup
+
+- Run SQL migrations in Supabase dashboard
+- Enable RLS on all tables
+- Set up auth hooks for user registration
+- Configure storage buckets for file uploads
+
+### AI Integration
+
+- Claude API key required for spec generation
+- Rate limiting and error handling for API calls
+- Context window management for long conversations
+- JSON parsing with fallback error handling
+
+### Build Process
+
+- Follow phased prompts in `/docs/prompts.md`
+- Implement quality gates before advancing phases
+- Test auth flows and data permissions
+- Validate spec generation and approval workflows
+
+## Key Files to Reference
+
+- `/docs/prompts.md` - Complete build orchestration guide
+- `/src/lib/supabase/client.ts` - Database client setup
+- `/src/store/auth.ts` - Authentication state management
+- `/src/types/index.ts` - Core type definitions
+- `/src/components/ui/` - UI component library usage
+- `/src/hooks/useAuth.ts` - Authentication hook patterns
+
+## Common Patterns
+
+### Database Queries
+
+```typescript
+// Use TanStack Query with Supabase
+const { data: projects } = useQuery({
+  queryKey: ["projects", orgId],
+  queryFn: () =>
+    supabase.from("projects").select("*").eq("organization_id", orgId),
+});
+```
+
+### Component Structure
+
+```typescript
+// Feature components follow this pattern
+export function ProjectList() {
+  const { data: projects } = useProjects()
+
+  return (
+    <div className="space-y-4">
+      {projects?.map(project => (
+        <ProjectCard key={project.id} project={project} />
+      ))}
+    </div>
+  )
+}
+```
+
+### Form Handling
+
+```typescript
+// Zod + react-hook-form pattern
+const schema = z.object({
+  name: z.string().min(1, "Required"),
+  email: z.string().email(),
+});
+
+export function ContactForm() {
+  const form = useForm<z.infer<typeof schema>>({
+    resolver: zodResolver(schema),
+  });
+
+  // Form implementation
+}
+```
+
+### State Updates
+
+```typescript
+// Zustand store pattern
+interface ProjectStore {
+  projects: Project[];
+  addProject: (project: Project) => void;
+}
+
+export const useProjectStore = create<ProjectStore>((set) => ({
+  projects: [],
+  addProject: (project) =>
+    set((state) => ({
+      projects: [...state.projects, project],
+    })),
+}));
+```
+
+## Quality Gates & Validation
+
+- All database operations respect RLS policies
+- Client-side validation matches server-side checks
+- Error boundaries for AI API failures
+- Loading states for async operations
+- Accessibility compliance with shadcn/ui defaults
+
+## Deployment Considerations
+
+- Environment variables configured in Vercel
+- Supabase project in production mode
+- API keys with appropriate rate limits
+- Database backups and migration scripts
+- Monitoring and error tracking setup
+
+---
+
+# PHASE 4.5: EXPO EAS INTEGRATION (Insert after Phase 4.4)
+
+---
+
+### [Agent Prompt 4.5.1 - EAS Client Library]
+
+````
+Create the Expo EAS API client library for App Factory.
+
+We need to interact with EAS Build and EAS Update APIs to:
+- Trigger iOS and Android builds
+- Publish OTA updates for instant previews
+- Check build status
+- Retrieve build artifacts and URLs
+
+Create `/src/lib/expo/eas-client.ts`:
+
+```typescript
+/**
+ * Expo Application Services (EAS) Client
+ *
+ * Handles all interactions with EAS Build and EAS Update APIs
+ * Docs: https://docs.expo.dev/eas/
+ */
+
+import { z } from 'zod';
+
+// =============================================================================
+// TYPES
+// =============================================================================
+
+export type Platform = 'ios' | 'android' | 'all';
+export type BuildProfile = 'development' | 'preview' | 'production';
+export type BuildStatus = 'new' | 'in-queue' | 'in-progress' | 'pending-cancel' | 'canceled' | 'finished' | 'errored';
+
+export interface EASBuild {
+  id: string;
+  platform: 'ios' | 'android';
+  status: BuildStatus;
+  buildProfile: string;
+  sdkVersion: string;
+  runtimeVersion: string;
+  appVersion: string;
+  buildNumber: string;
+  gitCommitHash?: string;
+  createdAt: string;
+  updatedAt: string;
+  completedAt?: string;
+  expirationDate?: string;
+  // Artifacts
+  artifacts?: {
+    buildUrl?: string;      // Download URL for .ipa or .apk
+    applicationArchiveUrl?: string;
+  };
+  // Error info
+  error?: {
+    message: string;
+    errorCode: string;
+  };
+  // Logs
+  logsUrl?: string;
+}
+
+export interface EASUpdate {
+  id: string;
+  group: string;
+  runtimeVersion: string;
+  platform: 'ios' | 'android';
+  gitCommitHash?: string;
+  message?: string;
+  createdAt: string;
+  // QR code data
+  manifestPermalink: string;
+}
+
+export interface EASProject {
+  id: string;
+  slug: string;
+  ownerAccount: {
+    name: string;
+  };
+}
+
+// =============================================================================
+// CONFIGURATION
+// =============================================================================
+
+const EAS_API_BASE = 'https://api.expo.dev/v2';
+
+const getHeaders = () => {
+  const token = process.env.EXPO_ACCESS_TOKEN;
+  if (!token) {
+    throw new Error('EXPO_ACCESS_TOKEN is not configured');
+  }
+  return {
+    'Authorization': `Bearer ${token}`,
+    'Content-Type': 'application/json',
+  };
+};
+
+// =============================================================================
+// API CLIENT
+// =============================================================================
+
+/**
+ * Get EAS project by slug
+ */
+export async function getProject(
+  ownerAccount: string,
+  projectSlug: string
+): Promise<EASProject | null> {
+  const response = await fetch(
+    `${EAS_API_BASE}/projects/@${ownerAccount}/${projectSlug}`,
+    { headers: getHeaders() }
+  );
+
+  if (!response.ok) {
+    if (response.status === 404) return null;
+    throw new Error(`Failed to get project: ${response.statusText}`);
+  }
+
+  const data = await response.json();
+  return data.data;
+}
+
+/**
+ * Trigger a new EAS Build
+ *
+ * Note: This uses the EAS Build API. In practice, you may want to
+ * trigger builds via GitHub Actions or the EAS CLI for more control.
+ */
+export async function triggerBuild(params: {
+  projectId: string;
+  platform: 'ios' | 'android';
+  profile: BuildProfile;
+  message?: string;
+}): Promise<{ buildId: string }> {
+  const { projectId, platform, profile, message } = params;
+
+  // EAS Build is typically triggered via CLI, but we can use the webhook approach
+  // or the GraphQL API for programmatic access
+
+  const response = await fetch(`${EAS_API_BASE}/eas-build`, {
+    method: 'POST',
+    headers: getHeaders(),
+    body: JSON.stringify({
+      projectId,
+      platform,
+      profile,
+      message: message || 'Build triggered from App Factory',
+    }),
+  });
+
+  if (!response.ok) {
+    const error = await response.json();
+    throw new Error(`Failed to trigger build: ${error.message || response.statusText}`);
+  }
+
+  const data = await response.json();
+  return { buildId: data.data.id };
+}
+
+/**
+ * Get build status and details
+ */
+export async function getBuild(buildId: string): Promise<EASBuild> {
+  const response = await fetch(
+    `${EAS_API_BASE}/eas-build/${buildId}`,
+    { headers: getHeaders() }
+  );
+
+  if (!response.ok) {
+    throw new Error(`Failed to get build: ${response.statusText}`);
+  }
+
+  const data = await response.json();
+  return data.data;
+}
+
+/**
+ * List builds for a project
+ */
+export async function listBuilds(params: {
+  projectId: string;
+  platform?: Platform;
+  status?: BuildStatus;
+  limit?: number;
+}): Promise<EASBuild[]> {
+  const { projectId, platform, status, limit = 10 } = params;
+
+  const queryParams = new URLSearchParams({
+    projectId,
+    limit: limit.toString(),
+  });
+
+  if (platform && platform !== 'all') {
+    queryParams.set('platform', platform);
+  }
+  if (status) {
+    queryParams.set('status', status);
+  }
+
+  const response = await fetch(
+    `${EAS_API_BASE}/eas-build?${queryParams}`,
+    { headers: getHeaders() }
+  );
+
+  if (!response.ok) {
+    throw new Error(`Failed to list builds: ${response.statusText}`);
+  }
+
+  const data = await response.json();
+  return data.data;
+}
+
+/**
+ * Publish an EAS Update (OTA update for instant preview)
+ *
+ * This creates a new update that can be loaded via QR code
+ */
+export async function publishUpdate(params: {
+  projectId: string;
+  branch: string;
+  message?: string;
+  runtimeVersion: string;
+}): Promise<EASUpdate[]> {
+  const { projectId, branch, message, runtimeVersion } = params;
+
+  const response = await fetch(`${EAS_API_BASE}/eas-update`, {
+    method: 'POST',
+    headers: getHeaders(),
+    body: JSON.stringify({
+      projectId,
+      branch,
+      message: message || 'Update from App Factory',
+      runtimeVersion,
+    }),
+  });
+
+  if (!response.ok) {
+    const error = await response.json();
+    throw new Error(`Failed to publish update: ${error.message || response.statusText}`);
+  }
+
+  const data = await response.json();
+  return data.data; // Returns array with iOS and Android updates
+}
+
+/**
+ * Get update group details
+ */
+export async function getUpdateGroup(groupId: string): Promise<EASUpdate[]> {
+  const response = await fetch(
+    `${EAS_API_BASE}/eas-update/group/${groupId}`,
+    { headers: getHeaders() }
+  );
+
+  if (!response.ok) {
+    throw new Error(`Failed to get update group: ${response.statusText}`);
+  }
+
+  const data = await response.json();
+  return data.data;
+}
+
+/**
+ * Generate QR code URL for an update
+ *
+ * The QR code links to exp://u.expo.dev/update/{updateId}
+ */
+export function generateUpdateQRCodeUrl(update: EASUpdate): string {
+  // Use a QR code generation service
+  const updateUrl = update.manifestPermalink;
+  const encodedUrl = encodeURIComponent(updateUrl);
+
+  // Using QR Server API (free, no auth required)
+  return `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodedUrl}`;
+}
+
+/**
+ * Generate Expo Go deep link for testing
+ */
+export function generateExpoGoLink(update: EASUpdate): string {
+  return update.manifestPermalink;
+}
+
+// =============================================================================
+// WEBHOOK VERIFICATION
+// =============================================================================
+
+/**
+ * Verify EAS webhook signature
+ */
+export function verifyWebhookSignature(
+  payload: string,
+  signature: string,
+  secret: string
+): boolean {
+  const crypto = require('crypto');
+  const expectedSignature = crypto
+    .createHmac('sha256', secret)
+    .update(payload)
+    .digest('hex');
+
+  return crypto.timingSafeEqual(
+    Buffer.from(signature),
+    Buffer.from(expectedSignature)
+  );
+}
+````
+
+Create `/src/lib/expo/index.ts` to export all:
+
+```typescript
+export * from "./eas-client";
+```
+
+Ensure proper error handling and add JSDoc comments explaining each function.
+
+```
+
+---
+
+### [Agent Prompt 4.5.2 - Build Management API Routes]
+
+```
+
+Create API routes for managing EAS builds in App Factory.
+
+These routes will:
+
+- Trigger new builds for client app projects
+- Check build status
+- List build history
+- Handle EAS webhooks for status updates
+
+1. `/src/app/api/builds/route.ts` - List and create builds
+
+```typescript
+import { NextRequest, NextResponse } from "next/server";
+import { createRouteHandlerClient } from "@/lib/supabase/server";
+import {
+  triggerBuild,
+  listBuilds,
+  type Platform,
+  type BuildProfile,
+} from "@/lib/expo";
+import { z } from "zod";
+
+// POST - Trigger a new build
+const TriggerBuildSchema = z.object({
+  projectId: z.string().uuid(),
+  platform: z.enum(["ios", "android", "all"]),
+  profile: z.enum(["development", "preview", "production"]).default("preview"),
+  message: z.string().optional(),
+});
+
+export async function POST(request: NextRequest) {
+  try {
+    const supabase = createRouteHandlerClient();
+
+    // Verify authentication
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+    if (authError || !user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    // Parse and validate request
+    const body = await request.json();
+    const { projectId, platform, profile, message } =
+      TriggerBuildSchema.parse(body);
+
+    // Verify user is project developer
+    const { data: project, error: projectError } = await supabase
+      .from("projects")
+      .select("id, title, developer_id")
+      .eq("id", projectId)
+      .single();
+
+    if (projectError || !project) {
+      return NextResponse.json({ error: "Project not found" }, { status: 404 });
+    }
+
+    if (project.developer_id !== user.id) {
+      return NextResponse.json({ error: "Not authorized" }, { status: 403 });
+    }
+
+    // Get project's Expo configuration
+    const { data: infra } = await supabase
+      .from("client_app_infrastructure")
+      .select("expo_project_id, eas_project_id")
+      .eq("project_id", projectId)
+      .single();
+
+    if (!infra?.eas_project_id) {
+      return NextResponse.json(
+        { error: "EAS not configured for this project" },
+        { status: 400 },
+      );
+    }
+
+    // Trigger build(s)
+    const buildResults = [];
+    const platforms: ("ios" | "android")[] =
+      platform === "all" ? ["ios", "android"] : [platform];
+
+    for (const p of platforms) {
+      const result = await triggerBuild({
+        projectId: infra.eas_project_id,
+        platform: p,
+        profile,
+        message: message || `Build for ${project.title}`,
+      });
+
+      // Record in build_previews
+      await supabase.from("build_previews").insert({
+        project_id: projectId,
+        preview_type: profile === "production" ? "testflight" : "expo_dev",
+        platform: p,
+        eas_build_id: result.buildId,
+        eas_build_status: "new",
+        environment: profile,
+        created_by: user.id,
+      });
+
+      buildResults.push({ platform: p, buildId: result.buildId });
+    }
+
+    // Notify client
+    const { data: clientData } = await supabase
+      .from("projects")
+      .select("client_id, title")
+      .eq("id", projectId)
+      .single();
+
+    if (clientData) {
+      await supabase.from("notifications").insert({
+        user_id: clientData.client_id,
+        type: "build_started",
+        title: "Build Started",
+        message: `A new ${platform} build has been started for ${clientData.title}`,
+        project_id: projectId,
+        metadata: { builds: buildResults },
+      });
+    }
+
+    return NextResponse.json({
+      success: true,
+      builds: buildResults,
+    });
+  } catch (error) {
+    console.error("Build trigger error:", error);
+    if (error instanceof z.ZodError) {
+      return NextResponse.json({ error: error.errors }, { status: 400 });
+    }
+    return NextResponse.json(
+      { error: "Failed to trigger build" },
+      { status: 500 },
+    );
+  }
+}
+
+// GET - List builds for a project
+export async function GET(request: NextRequest) {
+  try {
+    const supabase = createRouteHandlerClient();
+
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { searchParams } = new URL(request.url);
+    const projectId = searchParams.get("projectId");
+
+    if (!projectId) {
+      return NextResponse.json(
+        { error: "projectId required" },
+        { status: 400 },
+      );
+    }
+
+    // Get builds from our database
+    const { data: previews, error } = await supabase
+      .from("build_previews")
+      .select("*")
+      .eq("project_id", projectId)
+      .in("preview_type", ["expo_dev", "testflight", "play_internal"])
+      .order("created_at", { ascending: false })
+      .limit(20);
+
+    if (error) throw error;
+
+    return NextResponse.json({ builds: previews });
+  } catch (error) {
+    console.error("List builds error:", error);
+    return NextResponse.json(
+      { error: "Failed to list builds" },
+      { status: 500 },
+    );
+  }
+}
+```
+
+1. `/src/app/api/builds/[buildId]/route.ts` - Get build details
+
+```typescript
+import { NextRequest, NextResponse } from "next/server";
+import { createRouteHandlerClient } from "@/lib/supabase/server";
+import { getBuild } from "@/lib/expo";
+
+export async function GET(
+  request: NextRequest,
+  { params }: { params: { buildId: string } },
+) {
+  try {
+    const supabase = createRouteHandlerClient();
+
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    // Get from our database first
+    const { data: preview } = await supabase
+      .from("build_previews")
+      .select("*, projects!inner(client_id, developer_id)")
+      .eq("eas_build_id", params.buildId)
+      .single();
+
+    if (!preview) {
+      return NextResponse.json({ error: "Build not found" }, { status: 404 });
+    }
+
+    // Verify access
+    const project = preview.projects as any;
+    if (project.client_id !== user.id && project.developer_id !== user.id) {
+      return NextResponse.json({ error: "Not authorized" }, { status: 403 });
+    }
+
+    // Get fresh status from EAS
+    const easBuild = await getBuild(params.buildId);
+
+    // Update our record if status changed
+    if (easBuild.status !== preview.eas_build_status) {
+      await supabase
+        .from("build_previews")
+        .update({
+          eas_build_status: easBuild.status,
+          eas_build_url: easBuild.artifacts?.buildUrl,
+          eas_build_logs_url: easBuild.logsUrl,
+          build_version: easBuild.appVersion,
+          build_number: easBuild.buildNumber,
+        })
+        .eq("id", preview.id);
+    }
+
+    return NextResponse.json({
+      preview: {
+        ...preview,
+        eas_build_status: easBuild.status,
+        eas_build_url: easBuild.artifacts?.buildUrl,
+      },
+      easBuild,
+    });
+  } catch (error) {
+    console.error("Get build error:", error);
+    return NextResponse.json(
+      { error: "Failed to get build details" },
+      { status: 500 },
+    );
+  }
+}
+```
+
+1. `/src/app/api/webhooks/eas/route.ts` - Handle EAS webhooks
+
+```typescript
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
+import { verifyWebhookSignature } from "@/lib/expo";
+
+// Use service role for webhook handling
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.SUPABASE_SERVICE_ROLE_KEY!,
+);
+
+export async function POST(request: NextRequest) {
+  try {
+    const signature = request.headers.get("expo-signature");
+    const body = await request.text();
+
+    // Verify webhook signature
+    const webhookSecret = process.env.EAS_WEBHOOK_SECRET;
+    if (webhookSecret && signature) {
+      const isValid = verifyWebhookSignature(body, signature, webhookSecret);
+      if (!isValid) {
+        return NextResponse.json(
+          { error: "Invalid signature" },
+          { status: 401 },
+        );
+      }
+    }
+
+    const payload = JSON.parse(body);
+    const {
+      id: buildId,
+      platform,
+      status,
+      artifacts,
+      error: buildError,
+    } = payload;
+
+    // Find our preview record
+    const { data: preview } = await supabase
+      .from("build_previews")
+      .select("id, project_id")
+      .eq("eas_build_id", buildId)
+      .single();
+
+    if (!preview) {
+      console.log("Build not found in our system:", buildId);
+      return NextResponse.json({ received: true });
+    }
+
+    // Update preview record
+    const updates: Record<string, any> = {
+      eas_build_status: status,
+    };
+
+    if (artifacts?.buildUrl) {
+      updates.eas_build_url = artifacts.buildUrl;
+    }
+
+    if (status === "finished") {
+      // Build completed successfully
+      const { data: project } = await supabase
+        .from("projects")
+        .select("client_id, title")
+        .eq("id", preview.project_id)
+        .single();
+
+      if (project) {
+        await supabase.from("notifications").insert({
+          user_id: project.client_id,
+          type: "build_complete",
+          title: `${platform.toUpperCase()} Build Complete`,
+          message: `The ${platform} build for ${project.title} is ready for testing`,
+          project_id: preview.project_id,
+          metadata: { buildId, platform, downloadUrl: artifacts?.buildUrl },
+        });
+      }
+    }
+
+    if (status === "errored") {
+      updates.notes = buildError?.message || "Build failed";
+
+      const { data: project } = await supabase
+        .from("projects")
+        .select("developer_id, title")
+        .eq("id", preview.project_id)
+        .single();
+
+      if (project) {
+        await supabase.from("notifications").insert({
+          user_id: project.developer_id,
+          type: "build_failed",
+          title: `${platform.toUpperCase()} Build Failed`,
+          message: buildError?.message || "Build failed with an error",
+          project_id: preview.project_id,
+          metadata: { buildId, platform, error: buildError },
+        });
+      }
+    }
+
+    await supabase.from("build_previews").update(updates).eq("id", preview.id);
+
+    return NextResponse.json({ received: true });
+  } catch (error) {
+    console.error("Webhook error:", error);
+    return NextResponse.json(
+      { error: "Webhook processing failed" },
+      { status: 500 },
+    );
+  }
+}
+```
+
+Ensure all routes handle errors gracefully and log appropriately.
+
+```
+
+---
+
+### [Agent Prompt 4.5.3 - Preview Generation System]
+
+```
+
+Create the preview generation system for instant client review via QR codes.
+
+This uses EAS Update to publish OTA updates that clients can view instantly
+in Expo Go without going through a full build.
+
+1. `/src/app/api/previews/route.ts` - Create and list previews
+
+```typescript
+import { NextRequest, NextResponse } from "next/server";
+import { createRouteHandlerClient } from "@/lib/supabase/server";
+import {
+  publishUpdate,
+  generateUpdateQRCodeUrl,
+  generateExpoGoLink,
+} from "@/lib/expo";
+import { z } from "zod";
+
+const CreatePreviewSchema = z.object({
+  projectId: z.string().uuid(),
+  message: z.string().optional(),
+  branch: z.string().default("preview"),
+});
+
+// POST - Publish a new preview (EAS Update)
+export async function POST(request: NextRequest) {
+  try {
+    const supabase = createRouteHandlerClient();
+
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const body = await request.json();
+    const { projectId, message, branch } = CreatePreviewSchema.parse(body);
+
+    // Verify developer access
+    const { data: project } = await supabase
+      .from("projects")
+      .select("id, title, developer_id, client_id")
+      .eq("id", projectId)
+      .single();
+
+    if (!project || project.developer_id !== user.id) {
+      return NextResponse.json({ error: "Not authorized" }, { status: 403 });
+    }
+
+    // Get Expo config
+    const { data: infra } = await supabase
+      .from("client_app_infrastructure")
+      .select("expo_project_id, eas_project_id")
+      .eq("project_id", projectId)
+      .single();
+
+    if (!infra?.eas_project_id) {
+      return NextResponse.json(
+        { error: "EAS not configured for this project" },
+        { status: 400 },
+      );
+    }
+
+    // Get runtime version from app.json (or use default)
+    const runtimeVersion = "1.0.0"; // In production, read from app.json
+
+    // Publish update
+    const updates = await publishUpdate({
+      projectId: infra.eas_project_id,
+      branch,
+      message: message || `Preview for ${project.title}`,
+      runtimeVersion,
+    });
+
+    // Create preview records for each platform
+    const previews = [];
+    for (const update of updates) {
+      const qrCodeUrl = generateUpdateQRCodeUrl(update);
+      const expoGoLink = generateExpoGoLink(update);
+
+      const { data: preview } = await supabase
+        .from("build_previews")
+        .insert({
+          project_id: projectId,
+          preview_type: "expo_publish",
+          platform: update.platform,
+          expo_update_id: update.id,
+          expo_update_url: expoGoLink,
+          expo_qr_code_url: qrCodeUrl,
+          expo_channel: branch,
+          expo_runtime_version: runtimeVersion,
+          build_version: update.group,
+          environment: "preview",
+          created_by: user.id,
+          expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days
+        })
+        .select()
+        .single();
+
+      previews.push(preview);
+    }
+
+    // Notify client
+    await supabase.from("notifications").insert({
+      user_id: project.client_id,
+      type: "preview_ready",
+      title: "Preview Ready",
+      message: `A new preview is available for ${project.title}. Scan the QR code to view.`,
+      project_id: projectId,
+      metadata: {
+        previewIds: previews.map((p) => p?.id),
+        qrCodes: previews.map((p) => p?.expo_qr_code_url),
+      },
+    });
+
+    return NextResponse.json({
+      success: true,
+      previews,
+    });
+  } catch (error) {
+    console.error("Create preview error:", error);
+    return NextResponse.json(
+      { error: "Failed to create preview" },
+      { status: 500 },
+    );
+  }
+}
+
+// GET - List previews for a project
+export async function GET(request: NextRequest) {
+  try {
+    const supabase = createRouteHandlerClient();
+
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { searchParams } = new URL(request.url);
+    const projectId = searchParams.get("projectId");
+    const activeOnly = searchParams.get("active") === "true";
+
+    if (!projectId) {
+      return NextResponse.json(
+        { error: "projectId required" },
+        { status: 400 },
+      );
+    }
+
+    let query = supabase
+      .from("build_previews")
+      .select("*")
+      .eq("project_id", projectId)
+      .order("created_at", { ascending: false });
+
+    if (activeOnly) {
+      query = query.or("expires_at.is.null,expires_at.gt.now()");
+    }
+
+    const { data: previews, error } = await query.limit(20);
+
+    if (error) throw error;
+
+    return NextResponse.json({ previews });
+  } catch (error) {
+    console.error("List previews error:", error);
+    return NextResponse.json(
+      { error: "Failed to list previews" },
+      { status: 500 },
+    );
+  }
+}
+```
+
+1. `/src/lib/expo/qr-generator.ts` - QR code utilities
+
+```typescript
+/**
+ * QR Code generation utilities for Expo previews
+ */
+
+export interface QRCodeOptions {
+  size?: number;
+  format?: "png" | "svg";
+  margin?: number;
+  color?: string;
+  bgColor?: string;
+}
+
+/**
+ * Generate QR code URL using external service
+ */
+export function generateQRCodeUrl(
+  data: string,
+  options: QRCodeOptions = {},
+): string {
+  const {
+    size = 300,
+    format = "png",
+    margin = 1,
+    color = "000000",
+    bgColor = "ffffff",
+  } = options;
+
+  const encodedData = encodeURIComponent(data);
+
+  // Using QR Server API (free, reliable)
+  return (
+    `https://api.qrserver.com/v1/create-qr-code/?` +
+    `size=${size}x${size}&` +
+    `data=${encodedData}&` +
+    `margin=${margin}&` +
+    `color=${color}&` +
+    `bgcolor=${bgColor}&` +
+    `format=${format}`
+  );
+}
+
+/**
+ * Generate QR code as base64 data URL (for embedding)
+ */
+export async function generateQRCodeDataUrl(
+  data: string,
+  options: QRCodeOptions = {},
+): Promise<string> {
+  const url = generateQRCodeUrl(data, { ...options, format: "png" });
+
+  const response = await fetch(url);
+  const buffer = await response.arrayBuffer();
+  const base64 = Buffer.from(buffer).toString("base64");
+
+  return `data:image/png;base64,${base64}`;
+}
+
+/**
+ * Generate Expo Go deep link
+ */
+export function generateExpoDeepLink(updateUrl: string): string {
+  // Format: exp://u.expo.dev/update/{updateId}
+  return updateUrl;
+}
+
+/**
+ * Generate instructions for viewing preview
+ */
+export function generatePreviewInstructions(
+  platform: "ios" | "android",
+): string {
+  if (platform === "ios") {
+    return `
+1. Download "Expo Go" from the App Store
+2. Open the Camera app
+3. Point at the QR code
+4. Tap the notification to open in Expo Go
+    `.trim();
+  }
+
+  return `
+1. Download "Expo Go" from Google Play
+2. Open Expo Go app
+3. Tap "Scan QR Code"
+4. Point at the QR code
+  `.trim();
+}
+```
+
+1. Update `/src/lib/expo/index.ts`:
+
+```typescript
+export * from "./eas-client";
+export * from "./qr-generator";
+```
+
+```
+
+---
+
+### [Agent Prompt 4.5.4 - Preview UI Components]
+
+```
+
+Create React components for displaying and managing previews.
+
+1. `/src/components/features/previews/PreviewCard.tsx`
+
+```typescript
+'use client';
+
+import { useState } from 'react';
+import Image from 'next/image';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Smartphone, Monitor, Copy, Check, ExternalLink, Clock } from 'lucide-react';
+import { formatDistanceToNow } from 'date-fns';
+
+interface PreviewCardProps {
+  preview: {
+    id: string;
+    preview_type: string;
+    platform: string;
+    expo_qr_code_url?: string;
+    expo_update_url?: string;
+    testflight_public_link?: string;
+    eas_build_url?: string;
+    eas_build_status?: string;
+    build_version?: string;
+    environment?: string;
+    created_at: string;
+    expires_at?: string;
+    notes?: string;
+  };
+  showQR?: boolean;
+}
+
+export function PreviewCard({ preview, showQR = true }: PreviewCardProps) {
+  const [copied, setCopied] = useState(false);
+
+  const isExpired = preview.expires_at && new Date(preview.expires_at) < new Date();
+  const previewUrl = preview.expo_update_url || preview.testflight_public_link || preview.eas_build_url;
+
+  const handleCopy = async () => {
+    if (previewUrl) {
+      await navigator.clipboard.writeText(previewUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  const getStatusColor = (status?: string) => {
+    switch (status) {
+      case 'finished': return 'bg-green-100 text-green-800';
+      case 'in-progress': return 'bg-blue-100 text-blue-800';
+      case 'errored': return 'bg-red-100 text-red-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const getPlatformIcon = () => {
+    return preview.platform === 'ios' ? (
+      <Smartphone className="h-4 w-4" />
+    ) : (
+      <Monitor className="h-4 w-4" />
+    );
+  };
+
+  return (
+    <Card className={isExpired ? 'opacity-60' : ''}>
+      <CardHeader className="pb-2">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            {getPlatformIcon()}
+            <CardTitle className="text-lg capitalize">
+              {preview.platform} Preview
+            </CardTitle>
+          </div>
+          <div className="flex gap-2">
+            {preview.eas_build_status && (
+              <Badge className={getStatusColor(preview.eas_build_status)}>
+                {preview.eas_build_status}
+              </Badge>
+            )}
+            <Badge variant="outline">{preview.environment || 'preview'}</Badge>
+          </div>
+        </div>
+        <CardDescription className="flex items-center gap-2 text-sm">
+          <Clock className="h-3 w-3" />
+          Created {formatDistanceToNow(new Date(preview.created_at))} ago
+          {isExpired && <span className="text-red-500">(Expired)</span>}
+        </CardDescription>
+      </CardHeader>
+
+      <CardContent>
+        {showQR && preview.expo_qr_code_url && !isExpired && (
+          <div className="flex flex-col items-center mb-4">
+            <div className="bg-white p-4 rounded-lg border">
+              <Image
+                src={preview.expo_qr_code_url}
+                alt="Scan to preview"
+                width={200}
+                height={200}
+                className="rounded"
+              />
+            </div>
+            <p className="text-sm text-muted-foreground mt-2">
+              Scan with {preview.platform === 'ios' ? 'iPhone Camera' : 'Expo Go'}
+            </p>
+          </div>
+        )}
+
+        {preview.build_version && (
+          <p className="text-sm text-muted-foreground mb-2">
+            Version: {preview.build_version}
+          </p>
+        )}
+
+        {preview.notes && (
+          <p className="text-sm text-muted-foreground mb-4">
+            {preview.notes}
+          </p>
+        )}
+
+        <div className="flex gap-2">
+          {previewUrl && (
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleCopy}
+                disabled={isExpired}
+              >
+                {copied ? (
+                  <Check className="h-4 w-4 mr-1" />
+                ) : (
+                  <Copy className="h-4 w-4 mr-1" />
+                )}
+                {copied ? 'Copied!' : 'Copy Link'}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                asChild
+                disabled={isExpired}
+              >
+                <a href={previewUrl} target="_blank" rel="noopener noreferrer">
+                  <ExternalLink className="h-4 w-4 mr-1" />
+                  Open
+                </a>
+              </Button>
+            </>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+```
+
+1. `/src/components/features/previews/PreviewList.tsx`
+
+```typescript
+'use client';
+
+import { useQuery } from '@tanstack/react-query';
+import { PreviewCard } from './PreviewCard';
+import { Skeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { QrCode } from 'lucide-react';
+
+interface PreviewListProps {
+  projectId: string;
+  activeOnly?: boolean;
+}
+
+async function fetchPreviews(projectId: string, activeOnly: boolean) {
+  const params = new URLSearchParams({ projectId });
+  if (activeOnly) params.set('active', 'true');
+
+  const response = await fetch(`/api/previews?${params}`);
+  if (!response.ok) throw new Error('Failed to fetch previews');
+  return response.json();
+}
+
+export function PreviewList({ projectId, activeOnly = true }: PreviewListProps) {
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['previews', projectId, activeOnly],
+    queryFn: () => fetchPreviews(projectId, activeOnly),
+    refetchInterval: 30000, // Refresh every 30s
+  });
+
+  if (isLoading) {
+    return (
+      <div className="grid gap-4 md:grid-cols-2">
+        <Skeleton className="h-[400px]" />
+        <Skeleton className="h-[400px]" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="text-red-500">
+        Failed to load previews. Please try again.
+      </div>
+    );
+  }
+
+  if (!data?.previews?.length) {
+    return (
+      <EmptyState
+        icon={QrCode}
+        title="No Previews Yet"
+        description="When the developer publishes a preview, you'll be able to scan a QR code to view your app."
+      />
+    );
+  }
+
+  return (
+    <div className="grid gap-4 md:grid-cols-2">
+      {data.previews.map((preview: any) => (
+        <PreviewCard key={preview.id} preview={preview} />
+      ))}
+    </div>
+  );
+}
+```
+
+1. `/src/components/features/previews/CreatePreviewButton.tsx`
+
+```typescript
+'use client';
+
+import { useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useToast } from '@/hooks/use-toast';
+import { Upload, Loader2 } from 'lucide-react';
+
+interface CreatePreviewButtonProps {
+  projectId: string;
+}
+
+export function CreatePreviewButton({ projectId }: CreatePreviewButtonProps) {
+  const [open, setOpen] = useState(false);
+  const [message, setMessage] = useState('');
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const createPreview = useMutation({
+    mutationFn: async () => {
+      const response = await fetch('/api/previews', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ projectId, message }),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to create preview');
+      }
+
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: 'Preview Published',
+        description: 'QR codes are ready for the client to scan.',
+      });
+      queryClient.invalidateQueries({ queryKey: ['previews', projectId] });
+      setOpen(false);
+      setMessage('');
+    },
+    onError: (error: Error) => {
+      toast({
+        title: 'Failed to Create Preview',
+        description: error.message,
+        variant: 'destructive',
+      });
+    },
+  });
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button>
+          <Upload className="h-4 w-4 mr-2" />
+          Publish Preview
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Publish Preview</DialogTitle>
+          <DialogDescription>
+            This will publish an OTA update that the client can view instantly
+            by scanning a QR code with Expo Go.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4 py-4">
+          <div className="space-y-2">
+            <Label htmlFor="message">Update Message (optional)</Label>
+            <Input
+              id="message"
+              placeholder="e.g., Added login screen, fixed navigation"
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+            />
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setOpen(false)}>
+            Cancel
+          </Button>
+          <Button
+            onClick={() => createPreview.mutate()}
+            disabled={createPreview.isPending}
+          >
+            {createPreview.isPending && (
+              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+            )}
+            Publish
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+```
+
+1. Export all from `/src/components/features/previews/index.ts`:
+
+```typescript
+export { PreviewCard } from "./PreviewCard";
+export { PreviewList } from "./PreviewList";
+export { CreatePreviewButton } from "./CreatePreviewButton";
+```
+
+```
+
+---
+
+### [Agent Prompt 4.5.5 - Build Management UI]
+
+```
+
+Create the build management interface for developers.
+
+1. `/src/components/features/builds/BuildManager.tsx`
+
+```typescript
+'use client';
+
+import { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { useToast } from '@/hooks/use-toast';
+import { Loader2, Apple, Smartphone, Hammer, ExternalLink } from 'lucide-react';
+import { formatDistanceToNow } from 'date-fns';
+
+interface BuildManagerProps {
+  projectId: string;
+}
+
+type Platform = 'ios' | 'android' | 'all';
+type Profile = 'development' | 'preview' | 'production';
+
+async function fetchBuilds(projectId: string) {
+  const response = await fetch(`/api/builds?projectId=${projectId}`);
+  if (!response.ok) throw new Error('Failed to fetch builds');
+  return response.json();
+}
+
+export function BuildManager({ projectId }: BuildManagerProps) {
+  const [platform, setPlatform] = useState<Platform>('all');
+  const [profile, setProfile] = useState<Profile>('preview');
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const { data, isLoading } = useQuery({
+    queryKey: ['builds', projectId],
+    queryFn: () => fetchBuilds(projectId),
+    refetchInterval: 10000, // Poll for status updates
+  });
+
+  const triggerBuild = useMutation({
+    mutationFn: async () => {
+      const response = await fetch('/api/builds', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ projectId, platform, profile }),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to trigger build');
+      }
+
+      return response.json();
+    },
+    onSuccess: (data) => {
+      toast({
+        title: 'Build Started',
+        description: `${data.builds.length} build(s) queued successfully.`,
+      });
+      queryClient.invalidateQueries({ queryKey: ['builds', projectId] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: 'Build Failed',
+        description: error.message,
+        variant: 'destructive',
+      });
+    },
+  });
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'finished': return 'bg-green-100 text-green-800';
+      case 'in-progress': case 'in-queue': return 'bg-blue-100 text-blue-800';
+      case 'errored': case 'canceled': return 'bg-red-100 text-red-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const getPlatformIcon = (p: string) => {
+    return p === 'ios' ? <Apple className="h-4 w-4" /> : <Smartphone className="h-4 w-4" />;
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Build Trigger Card */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Hammer className="h-5 w-5" />
+            Trigger Build
+          </CardTitle>
+          <CardDescription>
+            Build native iOS and Android binaries via EAS Build
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-wrap gap-4 items-end">
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Platform</label>
+              <Select value={platform} onValueChange={(v) => setPlatform(v as Platform)}>
+                <SelectTrigger className="w-[140px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Both</SelectItem>
+                  <SelectItem value="ios">iOS</SelectItem>
+                  <SelectItem value="android">Android</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Profile</label>
+              <Select value={profile} onValueChange={(v) => setProfile(v as Profile)}>
+                <SelectTrigger className="w-[160px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="development">Development</SelectItem>
+                  <SelectItem value="preview">Preview</SelectItem>
+                  <SelectItem value="production">Production</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <Button
+              onClick={() => triggerBuild.mutate()}
+              disabled={triggerBuild.isPending}
+            >
+              {triggerBuild.isPending && (
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+              )}
+              Start Build
+            </Button>
+          </div>
+
+          <p className="text-sm text-muted-foreground mt-4">
+            {profile === 'production'
+              ? 'Production builds are signed for App Store / Play Store submission.'
+              : profile === 'preview'
+              ? 'Preview builds can be installed directly on devices for testing.'
+              : 'Development builds include dev tools and connect to local servers.'}
+          </p>
+        </CardContent>
+      </Card>
+
+      {/* Build History */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Build History</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {isLoading ? (
+            <div className="flex items-center justify-center py-8">
+              <Loader2 className="h-6 w-6 animate-spin" />
+            </div>
+          ) : !data?.builds?.length ? (
+            <p className="text-muted-foreground text-center py-8">
+              No builds yet. Trigger your first build above.
+            </p>
+          ) : (
+            <div className="space-y-4">
+              {data.builds.map((build: any) => (
+                <div
+                  key={build.id}
+                  className="flex items-center justify-between p-4 border rounded-lg"
+                >
+                  <div className="flex items-center gap-4">
+                    {getPlatformIcon(build.platform)}
+                    <div>
+                      <div className="font-medium flex items-center gap-2">
+                        {build.platform.toUpperCase()}
+                        <Badge className={getStatusColor(build.eas_build_status)}>
+                          {build.eas_build_status}
+                        </Badge>
+                      </div>
+                      <div className="text-sm text-muted-foreground">
+                        {build.build_version && `v${build.build_version} • `}
+                        {formatDistanceToNow(new Date(build.created_at))} ago
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex gap-2">
+                    {build.eas_build_url && (
+                      <Button variant="outline" size="sm" asChild>
+                        <a href={build.eas_build_url} target="_blank" rel="noopener noreferrer">
+                          <ExternalLink className="h-4 w-4 mr-1" />
+                          Download
+                        </a>
+                      </Button>
+                    )}
+                    {build.eas_build_logs_url && (
+                      <Button variant="ghost" size="sm" asChild>
+                        <a href={build.eas_build_logs_url} target="_blank" rel="noopener noreferrer">
+                          Logs
+                        </a>
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+```
+
+1. Export from `/src/components/features/builds/index.ts`:
+
+```typescript
+export { BuildManager } from "./BuildManager";
+```
+
+```
+
+---
+
+### [Agent Prompt 4.5.6 - Visual Review Gate Integration]
+
+```
+
+Integrate preview system with the G5 Visual Review quality gate.
+
+Update the VisualReviewGate component to display QR codes and preview links.
+
+1. `/src/components/features/gates/VisualReviewGate.tsx`
+
+```typescript
+'use client';
+
+import { useState } from 'react';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { PreviewList } from '@/components/features/previews';
+import { useToast } from '@/hooks/use-toast';
+import { CheckCircle2, XCircle, AlertTriangle, Smartphone, Loader2 } from 'lucide-react';
+
+interface VisualReviewGateProps {
+  gate: {
+    id: string;
+    gate_name: string;
+    checklist: Array<{
+      id: string;
+      item: string;
+      required: boolean;
+      category?: string;
+    }>;
+    status: string;
+  };
+  projectId: string;
+  screens: Array<{
+    id: string;
+    name: string;
+  }>;
+  onResolved: () => void;
+}
+
+interface ScreenFeedback {
+  screenId: string;
+  screenName: string;
+  issues: Array<{
+    description: string;
+    severity: 'critical' | 'major' | 'minor' | 'cosmetic';
+  }>;
+  approved: boolean;
+}
+
+export function VisualReviewGate({
+  gate,
+  projectId,
+  screens,
+  onResolved,
+}: VisualReviewGateProps) {
+  const [checklistResponses, setChecklistResponses] = useState<Record<string, boolean>>({});
+  const [screenFeedback, setScreenFeedback] = useState<ScreenFeedback[]>(
+    screens.map(s => ({ screenId: s.id, screenName: s.name, issues: [], approved: false }))
+  );
+  const [overallNotes, setOverallNotes] = useState('');
+  const [newIssue, setNewIssue] = useState({ screenId: '', description: '', severity: 'major' as const });
+  const { toast } = useToast();
+
+  const resolveGate = useMutation({
+    mutationFn: async (passed: boolean) => {
+      const response = await fetch(`/api/gates/${gate.id}/resolve`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          passed,
+          notes: overallNotes,
+          responses: gate.checklist.map(item => ({
+            check_id: item.id,
+            passed: checklistResponses[item.id] || false,
+            notes: null,
+          })),
+          screenFeedback,
+        }),
+      });
+
+      if (!response.ok) throw new Error('Failed to resolve gate');
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: 'Review Submitted',
+        description: 'Your visual review has been recorded.',
+      });
+      onResolved();
+    },
+    onError: () => {
+      toast({
+        title: 'Error',
+        description: 'Failed to submit review. Please try again.',
+        variant: 'destructive',
+      });
+    },
+  });
+
+  const allRequiredChecked = gate.checklist
+    .filter(item => item.required)
+    .every(item => checklistResponses[item.id]);
+
+  const hasCriticalIssues = screenFeedback.some(
+    sf => sf.issues.some(i => i.severity === 'critical')
+  );
+
+  const allScreensReviewed = screenFeedback.every(sf => sf.approved || sf.issues.length > 0);
+
+  const addIssue = () => {
+    if (!newIssue.screenId || !newIssue.description) return;
+
+    setScreenFeedback(prev => prev.map(sf => {
+      if (sf.screenId === newIssue.screenId) {
+        return {
+          ...sf,
+          issues: [...sf.issues, { description: newIssue.description, severity: newIssue.severity }],
+        };
+      }
+      return sf;
+    }));
+
+    setNewIssue({ screenId: '', description: '', severity: 'major' });
+  };
+
+  const toggleScreenApproval = (screenId: string) => {
+    setScreenFeedback(prev => prev.map(sf => {
+      if (sf.screenId === screenId) {
+        return { ...sf, approved: !sf.approved };
+      }
+      return sf;
+    }));
+  };
+
+  const canApprove = allRequiredChecked && allScreensReviewed && !hasCriticalIssues;
+
+  return (
+    <div className="space-y-6">
+      {/* Preview Section */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Smartphone className="h-5 w-5" />
+            Preview Your App
+          </CardTitle>
+          <CardDescription>
+            Scan the QR code with your phone to view the app in Expo Go
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <PreviewList projectId={projectId} activeOnly />
+        </CardContent>
+      </Card>
+
+      {/* Screen Review Section */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Screen-by-Screen Review</CardTitle>
+          <CardDescription>
+            Review each screen and mark as approved or note any issues
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {screenFeedback.map(sf => (
+            <div key={sf.screenId} className="border rounded-lg p-4">
+              <div className="flex items-center justify-between mb-2">
+                <span className="font-medium">{sf.screenName}</span>
+                <div className="flex items-center gap-2">
+                  {sf.issues.length > 0 && (
+                    <Badge variant="destructive">
+                      {sf.issues.length} issue(s)
+                    </Badge>
+                  )}
+                  <Button
+                    variant={sf.approved ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => toggleScreenApproval(sf.screenId)}
+                    disabled={sf.issues.some(i => i.severity === 'critical')}
+                  >
+                    {sf.approved ? (
+                      <>
+                        <CheckCircle2 className="h-4 w-4 mr-1" />
+                        Approved
+                      </>
+                    ) : (
+                      'Approve Screen'
+                    )}
+                  </Button>
+                </div>
+              </div>
+
+              {sf.issues.length > 0 && (
+                <div className="space-y-2 mt-2">
+                  {sf.issues.map((issue, idx) => (
+                    <div key={idx} className="flex items-start gap-2 text-sm">
+                      {issue.severity === 'critical' ? (
+                        <XCircle className="h-4 w-4 text-red-500 mt-0.5" />
+                      ) : (
+                        <AlertTriangle className="h-4 w-4 text-yellow-500 mt-0.5" />
+                      )}
+                      <span>{issue.description}</span>
+                      <Badge variant="outline" className="ml-auto">
+                        {issue.severity}
+                      </Badge>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+
+          {/* Add Issue Form */}
+          <div className="border-t pt-4 mt-4">
+            <h4 className="font-medium mb-2">Report an Issue</h4>
+            <div className="flex flex-wrap gap-2">
+              <Select value={newIssue.screenId} onValueChange={(v) => setNewIssue(prev => ({ ...prev, screenId: v }))}>
+                <SelectTrigger className="w-[180px]">
+                  <SelectValue placeholder="Select screen" />
+                </SelectTrigger>
+                <SelectContent>
+                  {screens.map(s => (
+                    <SelectItem key={s.id} value={s.name}>{s.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              <Select value={newIssue.severity} onValueChange={(v) => setNewIssue(prev => ({ ...prev, severity: v as any }))}>
+                <SelectTrigger className="w-[140px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="critical">Critical</SelectItem>
+                  <SelectItem value="major">Major</SelectItem>
+                  <SelectItem value="minor">Minor</SelectItem>
+                  <SelectItem value="cosmetic">Cosmetic</SelectItem>
+                </SelectContent>
+              </Select>
+
+              <Textarea
+                placeholder="Describe the issue..."
+                value={newIssue.description}
+                onChange={(e) => setNewIssue(prev => ({ ...prev, description: e.target.value }))}
+                className="flex-1 min-w-[200px]"
+                rows={1}
+              />
+
+              <Button onClick={addIssue} disabled={!newIssue.screenId || !newIssue.description}>
+                Add Issue
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Checklist Section */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Review Checklist</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {gate.checklist.map(item => (
+            <div key={item.id} className="flex items-center gap-3">
+              <Checkbox
+                id={item.id}
+                checked={checklistResponses[item.id] || false}
+                onCheckedChange={(checked) =>
+                  setChecklistResponses(prev => ({ ...prev, [item.id]: !!checked }))
+                }
+              />
+              <Label htmlFor={item.id} className="flex-1">
+                {item.item}
+                {item.required && <span className="text-red-500 ml-1">*</span>}
+              </Label>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+
+      {/* Overall Notes */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Additional Notes</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Textarea
+            placeholder="Any additional feedback or comments..."
+            value={overallNotes}
+            onChange={(e) => setOverallNotes(e.target.value)}
+            rows={4}
+          />
+        </CardContent>
+      </Card>
+
+      {/* Action Buttons */}
+      <div className="flex justify-end gap-4">
+        {hasCriticalIssues && (
+          <p className="text-red-500 text-sm self-center">
+            Cannot approve with critical issues. Developer must fix them first.
+          </p>
+        )}
+
+        <Button
+          variant="destructive"
+          onClick={() => resolveGate.mutate(false)}
+          disabled={resolveGate.isPending}
+        >
+          {resolveGate.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+          Request Revisions
+        </Button>
+
+        <Button
+          onClick={() => resolveGate.mutate(true)}
+          disabled={!canApprove || resolveGate.isPending}
+        >
+          {resolveGate.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+          Approve Build
+        </Button>
+      </div>
+    </div>
+  );
+}
+```
+
+```
+
+---
+
+### [Agent Prompt 4.5.7 - Developer Workspace Integration]
+
+```
+
+Integrate preview and build management into the developer workspace.
+
+Update the developer build workspace to include preview publishing and build triggering.
+
+1. Update `/src/app/(dashboard)/developer/builds/[id]/page.tsx`:
+
+Add a "Preview & Deploy" tab to the workspace that shows:
+
+- Publish Preview button
+- Build Manager component
+- Recent previews list
+
+```typescript
+// Add to existing BuildWorkspace component
+
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { BuildManager } from '@/components/features/builds';
+import { PreviewList, CreatePreviewButton } from '@/components/features/previews';
+
+// Inside BuildWorkspace, add a new tab section:
+
+<Tabs defaultValue="prompts" className="w-full">
+  <TabsList>
+    <TabsTrigger value="prompts">Build Steps</TabsTrigger>
+    <TabsTrigger value="preview">Preview & Deploy</TabsTrigger>
+  </TabsList>
+
+  <TabsContent value="prompts">
+    {/* Existing prompt step execution UI */}
+  </TabsContent>
+
+  <TabsContent value="preview" className="space-y-6">
+    <div className="flex justify-between items-center">
+      <div>
+        <h2 className="text-2xl font-bold">Preview & Deploy</h2>
+        <p className="text-muted-foreground">
+          Publish previews for client review or build production binaries
+        </p>
+      </div>
+      <CreatePreviewButton projectId={projectId} />
+    </div>
+
+    {/* Active Previews */}
+    <div>
+      <h3 className="text-lg font-semibold mb-4">Active Previews</h3>
+      <PreviewList projectId={projectId} activeOnly />
+    </div>
+
+    {/* Build Manager */}
+    <BuildManager projectId={projectId} />
+  </TabsContent>
+</Tabs>
+```
+
+1. Add preview status to the StepList sidebar:
+
+```typescript
+// In StepList.tsx, add preview indicator
+
+import { QrCode } from 'lucide-react';
+
+// Show preview status after build_ui phase
+{currentPhase === 'build_ui' && (
+  <div className="p-3 border-t">
+    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+      <QrCode className="h-4 w-4" />
+      <span>Preview ready for client review</span>
+    </div>
+  </div>
+)}
+```
+
+1. Create hook for preview state:
+
+`/src/hooks/usePreviews.ts`:
+
+```typescript
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+
+export function usePreviews(projectId: string) {
+  return useQuery({
+    queryKey: ["previews", projectId],
+    queryFn: async () => {
+      const response = await fetch(
+        `/api/previews?projectId=${projectId}&active=true`,
+      );
+      if (!response.ok) throw new Error("Failed to fetch previews");
+      return response.json();
+    },
+  });
+}
+
+export function useCreatePreview(projectId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (message?: string) => {
+      const response = await fetch("/api/previews", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ projectId, message }),
+      });
+
+      if (!response.ok) throw new Error("Failed to create preview");
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["previews", projectId] });
+    },
+  });
+}
+
+export function useBuilds(projectId: string) {
+  return useQuery({
+    queryKey: ["builds", projectId],
+    queryFn: async () => {
+      const response = await fetch(`/api/builds?projectId=${projectId}`);
+      if (!response.ok) throw new Error("Failed to fetch builds");
+      return response.json();
+    },
+    refetchInterval: 10000,
+  });
+}
+```
+
+1. Export hooks from `/src/hooks/index.ts`:
+
+```typescript
+export * from "./usePreviews";
+```
+
+```
+
+---
+
+### [Agent Prompt 4.5.8 - Environment Configuration]
+
+```
+
+Configure environment variables and add setup documentation for Expo EAS.
+
+1. Update `/.env.example`:
+
+```bash
+# Supabase
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
+
+# Anthropic (Claude API)
+ANTHROPIC_API_KEY=sk-ant-xxxxx
+
+# Expo EAS
+EXPO_ACCESS_TOKEN=your_expo_access_token
+EAS_WEBHOOK_SECRET=your_webhook_secret
+
+# App URL
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+```
+
+1. Create `/src/lib/config.ts`:
+
+```typescript
+import { z } from "zod";
+
+const envSchema = z.object({
+  // Supabase
+  NEXT_PUBLIC_SUPABASE_URL: z.string().url(),
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
+
+  // Anthropic
+  ANTHROPIC_API_KEY: z.string().startsWith("sk-ant-"),
+
+  // Expo (optional for development)
+  EXPO_ACCESS_TOKEN: z.string().optional(),
+  EAS_WEBHOOK_SECRET: z.string().optional(),
+
+  // App
+  NEXT_PUBLIC_APP_URL: z.string().url().default("http://localhost:3000"),
+});
+
+function validateEnv() {
+  const parsed = envSchema.safeParse(process.env);
+
+  if (!parsed.success) {
+    console.error("❌ Invalid environment variables:");
+    console.error(parsed.error.flatten().fieldErrors);
+    throw new Error("Invalid environment variables");
+  }
+
+  return parsed.data;
+}
+
+export const env = validateEnv();
+
+export const config = {
+  supabase: {
+    url: env.NEXT_PUBLIC_SUPABASE_URL,
+    anonKey: env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
+  },
+  anthropic: {
+    apiKey: env.ANTHROPIC_API_KEY,
+  },
+  expo: {
+    accessToken: env.EXPO_ACCESS_TOKEN,
+    webhookSecret: env.EAS_WEBHOOK_SECRET,
+    isConfigured: !!env.EXPO_ACCESS_TOKEN,
+  },
+  app: {
+    url: env.NEXT_PUBLIC_APP_URL,
+  },
+};
+```
+
+1. Create `/docs/EXPO_SETUP.md`:
+
+```markdown
+# Expo EAS Setup Guide for App Factory
+
+## Prerequisites
+
+1. **Expo Account**: Create at https://expo.dev
+2. **EAS CLI**: `npm install -g eas-cli`
+
+## Step 1: Generate Access Token
+
+1. Go to https://expo.dev/accounts/[your-username]/settings/access-tokens
+2. Click "Create Token"
+3. Name it "App Factory Production"
+4. Copy the token and add to `.env.local`:
+```
+
+EXPO_ACCESS_TOKEN=your_token_here
+
+```
+
+## Step 2: Configure Webhook (Optional but Recommended)
+
+Webhooks notify App Factory when builds complete.
+
+1. Go to your Expo project settings
+2. Navigate to "Webhooks"
+3. Add webhook:
+- URL: `https://your-app-factory-domain.com/api/webhooks/eas`
+- Events: Build completed, Build errored
+4. Copy the signing secret and add to `.env.local`:
+```
+
+EAS_WEBHOOK_SECRET=your_secret_here
+
+````
+
+## Step 3: Configure EAS for Client Projects
+
+When a developer claims a project, the following happens automatically:
+
+1. An Expo project is created (or linked)
+2. EAS credentials are configured
+3. Build profiles are set up
+
+### Manual Setup (if needed)
+
+For each client app project:
+
+```bash
+# Initialize EAS
+cd client-app-project
+eas init
+
+# Configure builds
+eas build:configure
+
+# Set up credentials
+eas credentials
+````
+
+## Build Profiles
+
+App Factory uses three build profiles:
+
+| Profile     | Purpose       | Distribution |
+| ----------- | ------------- | ------------ |
+| development | Local testing | Expo Go      |
+| preview     | Client review | Internal     |
+| production  | App Store     | Store        |
+
+## Troubleshooting
+
+### "EXPO_ACCESS_TOKEN not configured"
+
+- Verify token is in `.env.local`
+- Restart the dev server
+- Check token hasn't expired
+
+### Build stuck in queue
+
+- Check Expo status: <https://status.expo.dev>
+- Free tier has limited concurrent builds
+- Consider EAS Priority Builds subscription
+
+### QR code not working
+
+- Ensure Expo Go is installed
+- Check phone is on same network (for development builds)
+- Verify update hasn't expired (7 day default)
+
+````
+
+4. Update `/next.config.js` to validate env on build:
+
+```javascript
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  // Validate environment variables at build time
+  env: {
+    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
+  },
+
+  images: {
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'api.qrserver.com',
+        pathname: '/v1/create-qr-code/**',
+      },
+      {
+        protocol: 'https',
+        hostname: '*.supabase.co',
+        pathname: '/storage/**',
+      },
+    ],
+  },
+};
+
+module.exports = nextConfig;
+````
+
+```
+
+---
+
+# VALIDATION CHECKLIST
+
+Before proceeding, verify:
+
+- [ ] `/src/lib/expo/eas-client.ts` compiles without errors
+- [ ] `/api/builds` endpoint returns 401 without auth
+- [ ] `/api/previews` endpoint returns 401 without auth
+- [ ] `/api/webhooks/eas` accepts POST requests
+- [ ] PreviewCard renders QR code correctly
+- [ ] BuildManager shows build status
+- [ ] VisualReviewGate displays previews
+- [ ] Environment validation works (`npm run build` fails with missing vars)
+- [ ] EAS documentation is complete
+
+---
+
+# INTEGRATION POINTS
+
+| Component | Integrates With | Purpose |
+|-----------|-----------------|---------|
+| `eas-client.ts` | EAS Build API, EAS Update API | API communication |
+| `/api/builds` | client_app_infrastructure, build_previews | Build management |
+| `/api/previews` | build_previews, notifications | Preview publishing |
+| `/api/webhooks/eas` | build_previews, notifications | Status updates |
+| `PreviewCard` | build_previews | Display QR codes |
+| `BuildManager` | /api/builds | Trigger and monitor builds |
+| `VisualReviewGate` | quality_gates, build_previews | G5 gate resolution |
+
+---
+
+# ESTIMATED TIME BREAKDOWN
+
+| Prompt | Task | Time |
+|--------|------|------|
+| 4.5.1 | EAS Client Library | 45 min |
+| 4.5.2 | Build API Routes | 60 min |
+| 4.5.3 | Preview Generation | 45 min |
+| 4.5.4 | Preview UI Components | 45 min |
+| 4.5.5 | Build Management UI | 45 min |
+| 4.5.6 | Visual Review Gate | 60 min |
+| 4.5.7 | Workspace Integration | 30 min |
+| 4.5.8 | Environment Config | 30 min |
+| **Total** | | **6-7 hours** |
+
+---
+
+**END OF EXPO EAS INTEGRATION PACKAGE**
+```
+
 ## Goal: Connect client and developer experiences, implement approval flows, add realtime updates
 
 **Estimated Time:** 6-8 hours  
 **Prompts in Phase:** 6
 
 ### Validation Step
+
 Before proceeding to Phase 6, verify:
+
 - [ ] Client dashboard shows project progress in real-time
 - [ ] Developer actions trigger client notifications
 - [ ] Quality gates block progression until resolved
@@ -2178,7 +4733,7 @@ Set up Supabase Realtime for live updates.
    - subscribeToProject(projectId, callbacks)
      Subscribes to: project updates, spec changes, messages, step completions
      Returns unsubscribe function
-   
+
    - subscribeToSequence(sequenceId, callbacks)
      Subscribes to: step status changes, validation results
      Returns unsubscribe function
@@ -2346,7 +4901,7 @@ Implement the Visual Review gate where clients review the built UI.
    Functions:
    - createVisualReviewChecklist(spec): ChecklistItem[]
      Generates checklist from spec screens
-   
+
    - categorizeVisualFeedback(feedback): CategorizedFeedback
      Organizes feedback by severity
 
@@ -2509,13 +5064,16 @@ Implement notifications for project events.
 ---
 
 # PHASE 6: POLISH & LAUNCH READINESS
+
 ## Goal: Complete the UI, add landing page, handle errors, prepare for deployment
 
 **Estimated Time:** 4-6 hours  
 **Prompts in Phase:** 4
 
 ### Validation Step
+
 Before deploying, verify:
+
 - [ ] Landing page loads and looks professional
 - [ ] Signup flow works for both client and developer
 - [ ] All happy paths work end-to-end
@@ -2672,7 +5230,7 @@ Create settings pages for user profile management.
    - Save preferences
 
 4. `/src/app/api/users/[id]/route.ts`
-   
+
    PATCH: Update user profile
    - Validate user is self
    - Update allowed fields
@@ -2776,31 +5334,31 @@ vercel --prod                 # Deploy to production
 
 ## Key Files Summary
 
-| Category | Files |
-|----------|-------|
-| Auth | `/src/lib/supabase/client.ts`, `server.ts`, `/src/store/authStore.ts` |
-| Intake | `/src/lib/ai/prompts/intake-system.ts`, `/src/store/intakeStore.ts` |
-| Specs | `/src/lib/supabase/specs.ts`, `/src/types/spec.ts` |
-| Build | `/src/lib/prompts/sequence-generator.ts`, `/src/store/developerStore.ts` |
-| Gates | `/src/lib/quality-gates/gate-manager.ts`, `gate-definitions.ts` |
+| Category | Files                                                                    |
+| -------- | ------------------------------------------------------------------------ |
+| Auth     | `/src/lib/supabase/client.ts`, `server.ts`, `/src/store/authStore.ts`    |
+| Intake   | `/src/lib/ai/prompts/intake-system.ts`, `/src/store/intakeStore.ts`      |
+| Specs    | `/src/lib/supabase/specs.ts`, `/src/types/spec.ts`                       |
+| Build    | `/src/lib/prompts/sequence-generator.ts`, `/src/store/developerStore.ts` |
+| Gates    | `/src/lib/quality-gates/gate-manager.ts`, `gate-definitions.ts`          |
 
 ## API Routes Summary
 
-| Route | Method | Purpose |
-|-------|--------|---------|
-| `/api/chat/intake` | POST | Send intake message |
-| `/api/projects` | GET, POST | List/create projects |
-| `/api/projects/[id]` | GET, PATCH | Get/update project |
-| `/api/projects/[id]/claim` | POST | Developer claims project |
-| `/api/projects/[id]/spec/approve` | POST | Client approves spec |
-| `/api/prompts/[stepId]/complete` | POST | Complete build step |
-| `/api/prompts/[stepId]/validate` | POST | Validate step output |
-| `/api/feedback` | GET, POST | List/create feedback |
+| Route                             | Method     | Purpose                  |
+| --------------------------------- | ---------- | ------------------------ |
+| `/api/chat/intake`                | POST       | Send intake message      |
+| `/api/projects`                   | GET, POST  | List/create projects     |
+| `/api/projects/[id]`              | GET, PATCH | Get/update project       |
+| `/api/projects/[id]/claim`        | POST       | Developer claims project |
+| `/api/projects/[id]/spec/approve` | POST       | Client approves spec     |
+| `/api/prompts/[stepId]/complete`  | POST       | Complete build step      |
+| `/api/prompts/[stepId]/validate`  | POST       | Validate step output     |
+| `/api/feedback`                   | GET, POST  | List/create feedback     |
 
 ---
 
 **END OF BUILD ORCHESTRATION PACKAGE**
 
-*Total Prompts: 47*  
-*Estimated Build Time: 40-60 hours*  
-*Document Version: 1.0*
+_Total Prompts: 47_  
+_Estimated Build Time: 40-60 hours_  
+_Document Version: 1.0_
